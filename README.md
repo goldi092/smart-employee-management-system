@@ -26,7 +26,8 @@ Password: admin123
 ## Local Setup
 
 ```bash
-cd "/Users/priyeshmishra/Desktop/employee management system"
+git clone https://github.com/goldi092/smart-employee-management-system.git
+cd smart-employee-management-system
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
