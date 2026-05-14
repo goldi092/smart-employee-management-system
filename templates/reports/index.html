@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports | Smart EMS{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}Export employee, attendance, and salary reports as CSV or PDF.{% endblock %}
+{% block content %}
+<section class="report-grid">
+    {% for report in [
+        ("employees", "Employee Report", "bi-people", "Complete employee directory with department and designation."),
+        ("attendance", "Attendance Report", "bi-calendar-check", "Attendance records with dates, status, and remarks."),
+        ("salary", "Salary Report", "bi-cash-coin", "Monthly salary records and payment details.")
+    ] %}
+    <article class="panel report-card">
+        <i class="bi {{ report[2] }}"></i>
+        <h2>{{ report[1] }}</h2>
+        <p>{{ report[3] }}</p>
+        <a class="btn btn-outline-primary" href="{{ url_for('reports.export_report', report_type=report[0], file_type='csv') }}"><i class="bi bi-filetype-csv"></i> CSV</a>
+        <a class="btn btn-primary" href="{{ url_for('reports.export_report', report_type=report[0], file_type='pdf') }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}

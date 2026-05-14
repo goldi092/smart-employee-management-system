@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Monthly Attendance | Smart EMS{% endblock %}
+{% block page_title %}Monthly Attendance Report{% endblock %}
+{% block page_subtitle %}Present, absent, and late totals for a selected month.{% endblock %}
+{% block content %}
+<section class="panel">
+    <form class="row g-2 mb-3" method="get">
+        <div class="col-md-3"><input class="form-control" type="number" name="month" min="1" max="12" value="{{ month }}"></div>
+        <div class="col-md-3"><input class="form-control" type="number" name="year" value="{{ year }}"></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">View</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Employee</th><th>Present</th><th>Absent</th><th>Late</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr><td>{{ row.employee.full_name }}</td><td>{{ row.present }}</td><td>{{ row.absent }}</td><td>{{ row.late }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

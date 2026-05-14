@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Attendance | Smart EMS{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block page_subtitle %}Mark daily attendance and review recent attendance history.{% endblock %}
+{% block content %}
+<form class="panel" method="post">
+    <div class="panel-header">
+        <h2>Daily Attendance</h2>
+        <input class="form-control date-control" type="date" name="attendance_date" value="{{ selected_date }}" required>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Employee</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody>
+            {% for employee in employees %}
+                {% set record = record_map.get(employee.id) %}
+                <tr>
+                    <td><strong>{{ employee.full_name }}</strong><br><small>{{ employee.employee_id }}</small></td>
+                    <td>
+                        <select class="form-select" name="status_{{ employee.id }}">
+                            {% for status in ["Present", "Absent", "Late"] %}
+                                <option value="{{ status }}" {% if record and record.status == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><input class="form-control" name="remarks_{{ employee.id }}" value="{{ record.remarks if record else '' }}"></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Save Attendance</button>
+    <a class="btn btn-light" href="{{ url_for('attendance.monthly_report') }}">Monthly Report</a>
+</form>
+<section class="panel mt-4">
+    <div class="panel-header"><h2>Attendance History</h2></div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Date</th><th>Employee</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody>
+            {% for record in history %}
+                <tr><td>{{ record.date }}</td><td>{{ record.employee.full_name }}</td><td><span class="badge status-{{ record.status|lower }}">{{ record.status }}</span></td><td>{{ record.remarks }}</td></tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted">No attendance history.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

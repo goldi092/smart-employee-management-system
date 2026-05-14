@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Smart EMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Live overview of employee operations and activity.{% endblock %}
+{% block content %}
+<section class="stats-grid">
+    <article class="stat-card">
+        <span><i class="bi bi-people"></i></span>
+        <div><small>Total Employees</small><strong>{{ total_employees }}</strong></div>
+    </article>
+    <article class="stat-card">
+        <span><i class="bi bi-diagram-3"></i></span>
+        <div><small>Departments</small><strong>{{ departments_count }}</strong></div>
+    </article>
+    <article class="stat-card">
+        <span><i class="bi bi-calendar-check"></i></span>
+        <div><small>Present Today</small><strong>{{ attendance_summary["Present"] }}</strong></div>
+    </article>
+    <article class="stat-card">
+        <span><i class="bi bi-cash-stack"></i></span>
+        <div><small>Salary Paid</small><strong>₹{{ "%.0f"|format(total_salary) }}</strong></div>
+    </article>
+</section>
+
+<section class="content-grid mt-4">
+    <div class="panel">
+        <div class="panel-header"><h2>Attendance Summary</h2></div>
+        <canvas id="attendanceChart" height="180"></canvas>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2>Department Graph</h2></div>
+        <canvas id="departmentChart" height="180"></canvas>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2>Salary Analytics</h2></div>
+        <canvas id="salaryChart" height="180"></canvas>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2>Recent Activities</h2></div>
+        <div class="activity-list">
+            {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <i class="bi {{ activity.icon }}"></i>
+                    <div>
+                        <strong>{{ activity.message }}</strong>
+                        <small>{{ activity.created_at.strftime("%d %b %Y, %I:%M %p") }}</small>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No activities yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+window.dashboardData = {
+    attendance: {{ attendance_summary|tojson }},
+    departments: {{ department_graph|tojson }},
+    salaries: {{ salary_graph|tojson }}
+};
+renderDashboardCharts(window.dashboardData);
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Smart EMS{% endblock %}</title>
+    <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">SE</span>
+            <div>
+                <strong>Smart EMS</strong>
+                <small>Admin Panel</small>
+            </div>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="{{ url_for('dashboard.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link" href="{{ url_for('employees.list_employees') }}"><i class="bi bi-people"></i> Employees</a>
+            <a class="nav-link" href="{{ url_for('departments.list_departments') }}"><i class="bi bi-diagram-3"></i> Departments</a>
+            <a class="nav-link" href="{{ url_for('attendance.attendance_home') }}"><i class="bi bi-calendar-check"></i> Attendance</a>
+            <a class="nav-link" href="{{ url_for('salary.salary_home') }}"><i class="bi bi-cash-coin"></i> Salary</a>
+            <a class="nav-link" href="{{ url_for('leaves.leaves_home') }}"><i class="bi bi-envelope-paper"></i> Leaves</a>
+            <a class="nav-link" href="{{ url_for('reports.reports_home') }}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+            <a class="nav-link" href="{{ url_for('profile.profile') }}"><i class="bi bi-person-gear"></i> Profile</a>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <header class="topbar">
+            <button class="icon-btn d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+            <div>
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                <p>{% block page_subtitle %}Manage employees, attendance, salary, and reports.{% endblock %}</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn" id="darkModeToggle" type="button" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                        <i class="bi bi-person-circle"></i> {{ current_user.name }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('profile.profile') }}">Profile Settings</a></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-stack">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% else %}
+    {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

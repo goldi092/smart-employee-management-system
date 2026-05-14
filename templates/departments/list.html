@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Departments | Smart EMS{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block page_subtitle %}Create departments and review assigned employees.{% endblock %}
+{% block content %}
+<section class="content-grid">
+    <form class="panel" method="post">
+        <div class="panel-header"><h2>Add Department</h2></div>
+        <label class="form-label">Department Name</label>
+        <input class="form-control mb-3" name="name" required>
+        <label class="form-label">Description</label>
+        <textarea class="form-control mb-3" name="description" rows="4"></textarea>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> Add Department</button>
+    </form>
+    <div class="panel">
+        <div class="panel-header"><h2>Department List</h2></div>
+        {% for department in departments %}
+            <div class="department-row">
+                <div>
+                    <strong>{{ department.name }}</strong>
+                    <small>{{ department.description or "No description" }} · {{ department.employees|length }} employees</small>
+                </div>
+                <div class="table-actions">
+                    <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#editDept{{ department.id }}"><i class="bi bi-pencil"></i></button>
+                    <form method="post" action="{{ url_for('departments.delete_department', department_id=department.id) }}" class="d-inline confirm-form" data-message="Delete this department?">
+                        <button class="btn btn-sm btn-light text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+            <div class="modal fade" id="editDept{{ department.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <form class="modal-content" method="post" action="{{ url_for('departments.edit_department', department_id=department.id) }}">
+                        <div class="modal-header"><h5 class="modal-title">Edit Department</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body">
+                            <label class="form-label">Name</label>
+                            <input class="form-control mb-3" name="name" value="{{ department.name }}" required>
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3">{{ department.description }}</textarea>
+                        </div>
+                        <div class="modal-footer"><button class="btn btn-primary" type="submit">Save</button></div>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">No departments found.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

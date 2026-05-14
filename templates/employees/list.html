@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Employees | Smart EMS{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block page_subtitle %}Search, filter, add, edit, and view employee records.{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-header align-items-start">
+        <div>
+            <h2>Employee Directory</h2>
+            <p class="mb-0 text-muted">Total results: {{ employees.total }}</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('employees.add_employee') }}"><i class="bi bi-person-plus"></i> Add Employee</a>
+    </div>
+    <form class="row g-2 mb-3" method="get">
+        <div class="col-md-4"><input class="form-control" name="search" placeholder="Search name, ID, email" value="{{ request.args.get('search', '') }}"></div>
+        <div class="col-md-3">
+            <select class="form-select" name="department">
+                <option value="">All Departments</option>
+                {% for department in departments %}
+                    <option value="{{ department.id }}" {% if request.args.get('department') == department.id|string %}selected{% endif %}>{{ department.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="designation">
+                <option value="">All Designations</option>
+                {% for item in designations %}
+                    <option value="{{ item }}" {% if request.args.get('designation') == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Filter</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Designation</th><th>Salary</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for employee in employees.items %}
+                <tr>
+                    <td>
+                        <div class="employee-cell">
+                            <img src="{{ url_for('static', filename='uploads/' ~ employee.profile_photo) }}" alt="{{ employee.full_name }}">
+                            <div><strong>{{ employee.full_name }}</strong><small>{{ employee.email }}</small></div>
+                        </div>
+                    </td>
+                    <td>{{ employee.employee_id }}</td>
+                    <td>{{ employee.department.name }}</td>
+                    <td>{{ employee.designation }}</td>
+                    <td>₹{{ "%.0f"|format(employee.salary) }}</td>
+                    <td class="text-end table-actions">
+                        <a class="btn btn-sm btn-light" href="{{ url_for('employees.employee_detail', employee_id=employee.id) }}" title="View"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-sm btn-light" href="{{ url_for('employees.edit_employee', employee_id=employee.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form method="post" action="{{ url_for('employees.delete_employee', employee_id=employee.id) }}" class="d-inline confirm-form" data-message="Delete this employee?">
+                            <button class="btn btn-sm btn-light text-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No employees found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav>
+        <ul class="pagination mb-0">
+            {% for page in employees.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page %}
+                    <li class="page-item {% if page == employees.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('employees.list_employees', page=page, search=request.args.get('search', ''), department=request.args.get('department', ''), designation=request.args.get('designation', '')) }}">{{ page }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Leaves | Smart EMS{% endblock %}
+{% block page_title %}Leave Management{% endblock %}
+{% block page_subtitle %}Apply, approve, reject, and track employee leave requests.{% endblock %}
+{% block content %}
+<section class="content-grid">
+    <form class="panel" method="post">
+        <div class="panel-header"><h2>Apply Leave</h2></div>
+        <label class="form-label">Employee</label>
+        <select class="form-select mb-3" name="employee_id" required>
+            <option value="">Choose Employee</option>
+            {% for employee in employees %}<option value="{{ employee.id }}">{{ employee.full_name }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Leave Type</label>
+        <select class="form-select mb-3" name="leave_type" required>
+            <option>Casual Leave</option><option>Sick Leave</option><option>Earned Leave</option>
+        </select>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Start Date</label><input class="form-control" type="date" name="start_date" required></div>
+            <div class="col-md-6"><label class="form-label">End Date</label><input class="form-control" type="date" name="end_date" required></div>
+        </div>
+        <label class="form-label mt-3">Reason</label>
+        <textarea class="form-control" name="reason" rows="3" required></textarea>
+        <button class="btn btn-primary mt-3" type="submit"><i class="bi bi-send"></i> Submit Leave</button>
+    </form>
+    <div class="panel">
+        <div class="panel-header"><h2>Leave History</h2></div>
+        {% for leave in requests %}
+            <div class="leave-row">
+                <div>
+                    <strong>{{ leave.employee.full_name }}</strong>
+                    <small>{{ leave.leave_type }} · {{ leave.start_date }} to {{ leave.end_date }}</small>
+                    <p>{{ leave.reason }}</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge status-{{ leave.status|lower }}">{{ leave.status }}</span>
+                    {% if leave.status == "Pending" %}
+                        <form method="post" action="{{ url_for('leaves.update_leave_status', leave_id=leave.id, status='Approved') }}" class="d-inline"><button class="btn btn-sm btn-success mt-2">Approve</button></form>
+                        <form method="post" action="{{ url_for('leaves.update_leave_status', leave_id=leave.id, status='Rejected') }}" class="d-inline"><button class="btn btn-sm btn-danger mt-2">Reject</button></form>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}<p class="text-muted">No leave requests.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

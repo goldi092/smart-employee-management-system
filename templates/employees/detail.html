@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.full_name }} | Smart EMS{% endblock %}
+{% block page_title %}Employee Details{% endblock %}
+{% block page_subtitle %}Profile, attendance, salary, and leave information for {{ employee.full_name }}.{% endblock %}
+{% block content %}
+<div class="profile-layout">
+    <section class="panel profile-card">
+        <img src="{{ url_for('static', filename='uploads/' ~ employee.profile_photo) }}" alt="{{ employee.full_name }}">
+        <h2>{{ employee.full_name }}</h2>
+        <p>{{ employee.designation }}</p>
+        <span class="badge text-bg-primary">{{ employee.employee_id }}</span>
+        <div class="mt-3">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('employees.edit_employee', employee_id=employee.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-header"><h2>Basic Information</h2></div>
+        <div class="info-grid">
+            <div><small>Email</small><strong>{{ employee.email }}</strong></div>
+            <div><small>Phone</small><strong>{{ employee.phone }}</strong></div>
+            <div><small>Department</small><strong>{{ employee.department.name }}</strong></div>
+            <div><small>Joining Date</small><strong>{{ employee.joining_date.strftime("%d %b %Y") }}</strong></div>
+            <div><small>Salary</small><strong>₹{{ "%.0f"|format(employee.salary) }}</strong></div>
+            <div><small>Gender</small><strong>{{ employee.gender }}</strong></div>
+            <div class="wide"><small>Address</small><strong>{{ employee.address }}</strong></div>
+        </div>
+    </section>
+</div>
+<section class="content-grid mt-4">
+    <div class="panel">
+        <div class="panel-header"><h2>Recent Attendance</h2></div>
+        {% for record in employee.attendance_records[:8] %}
+            <div class="list-row"><span>{{ record.date }}</span><span class="badge status-{{ record.status|lower }}">{{ record.status }}</span></div>
+        {% else %}<p class="text-muted">No attendance records.</p>{% endfor %}
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2>Salary Records</h2></div>
+        {% for record in employee.salary_records[:8] %}
+            <div class="list-row"><span>{{ record.month }} {{ record.year }}</span><strong>₹{{ "%.0f"|format(record.net_salary) }}</strong></div>
+        {% else %}<p class="text-muted">No salary records.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}
